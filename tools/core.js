@@ -4,7 +4,9 @@ const CAP=10,N=15,HID=1000,STAR=2000,RAIN=900;
 const val=x=>x%1000,hid=x=>(x/1000|0)%2===1,star=x=>x>=2000;
 // Partida (sin s.c): un solo tablero que continúa de nivel en nivel. s.op = bandejas abiertas, s.gl = metas [valor, cuántas, hechas].
 // Puzles (s.c = {t bandejas, k valores, z reparto, g meta, lock, h % tapadas}): tableros sueltos.
-const hiAt=l=>2+Math.ceil(l/2),kindsAt=l=>Math.min(8,3+Math.floor((l-1)*.25)),lowAt=l=>Math.max(1,hiAt(l)-kindsAt(l)+1),openAt=l=>Math.min(N,8+Math.floor((l-1)*.5));
+// Cada 15 niveles, mesa nueva: el tablero se vacía y se sigue con fichas más altas (y al principio con menos clases, para respirar).
+const ERA=15,era=l=>Math.floor(l/ERA);
+const hiAt=l=>2+Math.ceil(l/2)+3*era(l),kindsAt=l=>Math.min(8,l<ERA?3+Math.floor((l-1)*.25):3+Math.min(2,era(l))+(Math.ceil(l/2)-Math.ceil(era(l)*ERA/2)>>1)),lowAt=l=>Math.max(1,hiAt(l)-kindsAt(l)+1),openAt=l=>Math.min(N,8+Math.floor((l-1)*.5));
 const goalsAt=l=>{const h=hiAt(l);return(l<3?[[h+1,2]]:l<10?l%2?[[h+1,2]]:[[h+1,2],[h,4]]:l%2?[[h+1,2],[h,4]]:[[h+1,4],[h,2]]).map(g=>[...g,0])};
 const count=s=>s.c?s.c.t:N;
 const isOpen=(s,i)=>s.c?i<s.c.t&&(s.c.lock[i]||0)<=s.fus:i<s.op;
@@ -49,7 +51,7 @@ const lay=(s,l)=>l.forEach(([i,x])=>s.t[i].push(x));
 function freshRun(seed){const s=blank(seed,{v:3,op:openAt(1),gl:goalsAt(1),ham:1});lay(s,deal(s));lay(s,deal(s));s.t.forEach(a=>full(a)&&a.pop());return s}
 const cleared=s=>!s.c&&s.gl.every(g=>g[2]>=g[1]);
 // Nivel superado: el tablero se queda como está. Cambian las metas, se abren bandejas, llegan ayudas y se retiran las monedas que ya no se reparten.
-function advance(s){s.l++;s.op=Math.max(s.op,openAt(s.l));s.gl=goalsAt(s.l);s.more=1;s.undo=Math.min(5,s.undo+2);if(s.l%2)s.tidy=Math.min(3,s.tidy+1);if(s.l%3===0)s.ham=Math.min(3,s.ham+1);const lo=lowAt(s.l);s.t=s.t.map(a=>a.filter(x=>val(x)>=lo))}
+function advance(s){s.l++;s.op=Math.max(s.op,openAt(s.l));s.gl=goalsAt(s.l);s.more=1;s.undo=Math.min(5,s.undo+2);if(s.l%2)s.tidy=Math.min(3,s.tidy+1);if(s.l%3===0)s.ham=Math.min(3,s.ham+1);const lo=lowAt(s.l);if(s.l%ERA===0){s.t=s.t.map(()=>[]);s.cb=0;lay(s,deal(s));lay(s,deal(s));s.t.forEach(a=>full(a)&&a.pop())}else s.t=s.t.map(a=>a.filter(x=>val(x)>=lo))}
 function freshLevel(c){const s=blank(c.s,{c});s.sl=c.g[0]==='star'?c.g[1]+2:0;if(c.g[0]==='ord')s.od=c.g[1].slice();
   // Bandejas heladas: ya traen monedas dentro
   for(const i of c.ice||[])while(s.t[i].length<7){const v=1+Math.floor(next(s)*c.k);for(let q=1+Math.floor(next(s)*3);q>0;q--)s.t[i].push(v)}
