@@ -1,10 +1,11 @@
 # Monisort
 
-Juego de ordenar monedas, sin anuncios ni compras. Junta 10 iguales en una bandeja y se funden en 2 del número siguiente.
+Juego de ordenar fichas, sin anuncios ni compras. Junta 10 iguales en una bandeja y se funden en 2 del número siguiente.
 
-- 300 niveles en 10 mundos (después sigue con variantes), reto diario y modo infinito.
-- Clientes que piden colores, monedas arcoíris (3 fusiones sin repartir regalan una), monedas tapadas, bandejas cerradas y heladas.
-- Cada nivel lo ha ganado un solucionador sin usar ayudas, y dentro de los repartos que piden las 3 estrellas.
+- **Partida continua**: al superar un nivel el tablero sigue igual y cambian las metas. Se empieza con 6 bandejas y se abren hasta 15. Si te quedas sin hueco, vuelves al principio de ese nivel, nunca a cero.
+- Tres ayudas: deshacer, ordenar y martillo (vacía una bandeja). Se ganan subiendo de nivel.
+- Cuatro diseños: tapete con fichas de póker (el de inicio), metal, papel y cerámica. Los sonidos de fichas se generan en el propio juego.
+- Aparte, 300 puzles con estrellas y un reto diario. Un solucionador ha ganado cada puzle sin usar ayudas.
 
 ## Archivos
 
@@ -12,6 +13,7 @@ Juego de ordenar monedas, sin anuncios ni compras. Junta 10 iguales en una bande
 - `sw.js` y `manifest.webmanifest`: para instalarlo y jugar sin conexión. Hay que servirlo por HTTPS.
 - `tools/core.js`: las reglas. Tras cambiarlas, `node tools/construir.js` las mete en `index.html`.
 - `tools/generar.sh`: vuelve a crear los niveles y los verifica (unos 15 segundos).
+- `tools/partida.js`: simula la partida continua para medir su dificultad.
 - `tools/probar.js`: comprueba que todos los niveles de `index.html` se pueden ganar.
 
 Para probarlo en local: `python3 -m http.server`

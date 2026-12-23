@@ -2,14 +2,14 @@
  "id": "./",
  "name": "Monisort",
  "short_name": "Monisort",
- "description": "Ordena monedas y fúndelas. Sin anuncios.",
+ "description": "Ordena fichas y júntalas. Sin anuncios.",
  "lang": "es",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#8ed4d2",
- "theme_color": "#d8343f",
+ "background_color": "#062a24",
+ "theme_color": "#062a24",
  "categories": [
   "games",
   "puzzle"
