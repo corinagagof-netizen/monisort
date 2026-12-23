@@ -4,11 +4,11 @@ const CAP=10,N=15,HID=1000,STAR=2000,RAIN=900;
 const val=x=>x%1000,hid=x=>(x/1000|0)%2===1,star=x=>x>=2000;
 // Partida (sin s.c): un solo tablero que continúa de nivel en nivel. s.op = bandejas abiertas, s.gl = metas [valor, cuántas, hechas].
 // Puzles (s.c = {t bandejas, k valores, z reparto, g meta, lock, h % tapadas}): tableros sueltos.
-const hiAt=l=>2+Math.ceil(l/2),kindsAt=l=>Math.min(8,3+Math.floor((l-1)*.25)),lowAt=l=>Math.max(1,hiAt(l)-kindsAt(l)+1),openAt=l=>Math.min(N,6+Math.floor((l-1)*.55));
+const hiAt=l=>2+Math.ceil(l/2),kindsAt=l=>Math.min(8,3+Math.floor((l-1)*.25)),lowAt=l=>Math.max(1,hiAt(l)-kindsAt(l)+1),openAt=l=>Math.min(N,8+Math.floor((l-1)*.5));
 const goalsAt=l=>{const h=hiAt(l);return(l<3?[[h+1,2]]:l<10?l%2?[[h+1,2]]:[[h+1,2],[h,4]]:l%2?[[h+1,2],[h,4]]:[[h+1,4],[h,2]]).map(g=>[...g,0])};
 const count=s=>s.c?s.c.t:N;
 const isOpen=(s,i)=>s.c?i<s.c.t&&(s.c.lock[i]||0)<=s.fus:i<s.op;
-const dealSize=s=>s.c?s.c.z:Math.round(s.op*1.1);
+const dealSize=s=>s.c?s.c.z:Math.round(16+(s.op-8)*.3);
 function next(s){s.seed=s.seed+0x6D2B79F5|0;let t=Math.imul(s.seed^s.seed>>>15,1|s.seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 const group=a=>{let n=0;while(n<a.length&&val(a[a.length-1-n])===val(a[a.length-1]))n++;return n};
 const room=s=>{let n=0;for(let i=0;i<count(s);i++)if(isOpen(s,i))n+=CAP-s.t[i].length;return n};
@@ -21,7 +21,7 @@ const full=a=>a.length===CAP&&group(a)===CAP&&val(a[0])<RAIN;
 // ¿Queda algún movimiento que junte monedas iguales o que destape otras?
 function useful(s){const o=count(s);let alt=null;for(let i=0;i<o;i++)for(let j=0;j<o;j++){const n=canMove(s,i,j);if(!n)continue;const a=s.t[i];if(s.t[j].length){if(n===group(a))return[i,j]}else if(n<a.length)alt??=[i,j]}return alt}
 // Lo que trae el próximo reparto: tandas [valor, cuántas]. No mira el tablero, así que se puede enseñar antes.
-function runs(s){const lo=s.c?1:lowAt(s.l),k=s.c?s.c.k:kindsAt(s.l),out=[];let left=dealSize(s);while(left>0){const n=Math.min(left,1+Math.floor(next(s)*3));out.push([lo+Math.floor(next(s)*k),n]);left-=n}return out}
+function runs(s){const lo=s.c?1:lowAt(s.l),k=s.c?s.c.k:kindsAt(s.l),out=[];let left=dealSize(s);while(left>0){const n=Math.min(left,(s.c?1:2)+Math.floor(next(s)*3));out.push([lo+Math.floor(next(s)*k),n]);left-=n}return out}
 const peek=s=>runs({...s});
 // Arcoíris del reparto número k: los regalados por combo y, en algunos niveles, uno cada c.r repartos
 const rains=(s,k)=>(s.gift||0)+(s.c&&s.c.r&&k>0&&k%s.c.r===0?1:0);
