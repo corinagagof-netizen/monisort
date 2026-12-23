@@ -1,8 +1,8 @@
 // Reglas puras, sin dibujo. t = bandejas (la última moneda de cada lista es la de encima).
-// Una moneda es su valor más sus marcas: +1000 tapada (?), +2000 de oro (o con estrella en los puzles), +4000 helada, +8000 encadenada,
-// +16000 bomba y +32000 hielo ya rajado. 900 = arcoíris: se vuelve igual que la moneda con la que se junte.
-const CAP=10,N=15,HID=1000,STAR=2000,RAIN=900,ICE=4000,LNK=8000,BMB=16000,CRK=32000;
-const val=x=>x%1000,hid=x=>(x/1000|0)%2===1,star=x=>(x/2000|0)%2===1,ice=x=>(x/4000|0)%2===1,lnk=x=>(x/8000|0)%2===1,bmb=x=>(x/16000|0)%2===1,crk=x=>x>=32000,stuck=x=>ice(x)||lnk(x);
+// Una moneda es su valor más sus marcas: +1000 tapada (?), +2000 de oro (o con estrella en los puzles), +4000 helada, +8000 encadenada
+// y +32000 hielo ya rajado. 900 = arcoíris: se vuelve igual que la moneda con la que se junte.
+const CAP=10,N=15,HID=1000,STAR=2000,RAIN=900,ICE=4000,LNK=8000,CRK=32000;
+const val=x=>x%1000,hid=x=>(x/1000|0)%2===1,star=x=>(x/2000|0)%2===1,ice=x=>(x/4000|0)%2===1,lnk=x=>(x/8000|0)%2===1,crk=x=>x>=32000,stuck=x=>ice(x)||lnk(x);
 // Quita hielo, cadena y tapa, y deja lo demás
 const loosen=x=>x-(hid(x)?HID:0)-(ice(x)?ICE:0)-(lnk(x)?LNK:0)-(crk(x)?CRK:0);
 // Partida (sin s.c): un solo tablero que continúa de nivel en nivel. s.op = bandejas abiertas, s.gl = metas [valor, cuántas, hechas].
@@ -15,7 +15,7 @@ const openAt=l=>l<ERA?T0[l-1]:Math.min(N,9+Math.floor((l-ERA)/15)),hardAt=l=>l>4
 const hiAt=l=>3+Math.floor(l/2)+3*era(l),kindsAt=l=>l<ERA?K0[l-1]:Math.min(openAt(l)-1,5+Math.min(3,era(l))+Math.min(3,Math.floor((l%ERA)/4))),lowAt=l=>Math.max(1,hiAt(l)-kindsAt(l)+1);
 // Fichas especiales de la partida: desde qué nivel salen y con qué frecuencia (por tanda; arcoíris y cadena, por reparto).
 // Cada clase se estrena sola: la primera vez sale seguro (s.sp apunta las ya estrenadas) y hasta entonces no sale ninguna.
-const SPEC={gold:[2,.10],ice:[3,.13],rain:[4,.20],h:[6,.14],bomb:[8,.06],link:[10,.30]};
+const SPEC={gold:[2,.10],ice:[3,.13],rain:[4,.20],h:[6,.14],link:[10,.30]};
 const debut=s=>s.c?null:Object.keys(SPEC).find(k=>s.l>=SPEC[k][0]&&!s.sp?.[k]);
 const odds=(s,k)=>s.c||!s.sp?.[k]?0:SPEC[k][1]*(k==='ice'&&hardAt(s.l)?1.8:1);
 const goalsAt=l=>{const h=hiAt(l);return(l<2?[[h+1,2]]:hardAt(l)?[[h+1,4],[h,2]]:l%2?[[h+1,2],[h,2]]:[[h+1,2],[h,4]]).map(g=>[...g,0])};
@@ -43,7 +43,7 @@ const rains=(s,k)=>(s.gift||0)+(s.c?s.c.r&&k>0&&k%s.c.r===0?1:0:debut(s)==='rain
 // Reparto: solo depende de la semilla, nunca de cómo te va.
 function deal(s){const out=[],sz=s.t.map(a=>a.length),nr=rains(s,s.deals),R=runs(s),run=!s.c;let left=room(s),froz=s.t.flat().filter(ice).length,d=debut(s);
   const roll=k=>{const y=next(s)<odds(s,k)||d===k;if(d===k){s.sp={...s.sp,[k]:1};d=null}return y},spot=()=>{const c=[];for(let i=0;i<count(s);i++)if(isOpen(s,i)&&sz[i]<CAP)c.push(i);return c[Math.floor(next(s)*c.length)]};
-  for(let[v,n]of R){let h=0,st=0,fr=0;if(run){h=roll('h')?HID:0;st=roll('bomb')?BMB:roll('gold')?STAR:0;fr=!h&&froz<Math.ceil(s.op/4)&&roll('ice')?ICE:0}else{h=next(s)*100<(s.c.h||0)?HID:0;st=s.sl>0&&next(s)<.4?STAR:0}
+  for(let[v,n]of R){let h=0,st=0,fr=0;if(run){h=roll('h')?HID:0;st=roll('gold')?STAR:0;fr=!h&&froz<Math.ceil(s.op/4)&&roll('ice')?ICE:0}else{h=next(s)*100<(s.c.h||0)?HID:0;st=s.sl>0&&next(s)<.4?STAR:0}
     while(n>0&&left>0){const i=spot(),m=Math.min(n,left,CAP-sz[i]);for(let q=0;q<m;q++){const top=fr&&q===m-1;out.push([i,v+h+st+(top?ICE:0)]);if(top){froz++;fr=0}if(st){if(!run)s.sl--;st=0}}sz[i]+=m;n-=m;left-=m}}
   for(let q=nr;q>0&&left>0;q--,left--){const i=spot();out.push([i,RAIN]);sz[i]++}if(d==='rain'&&nr)s.sp={...s.sp,rain:1};
   // Pareja encadenada: dos fichas de bandejas distintas, y nunca más de una pareja a la vez
@@ -55,10 +55,8 @@ function reveal(s){for(let i=0;i<count(s);i++)if(isOpen(s,i)){const a=s.t[i];for
 function unlink(s){const c=[];s.t.forEach((a,i)=>a.forEach((x,q)=>lnk(x)&&c.push([i,q,q>=a.length-group(a)])));if(c.length&&(c.length<2||c.every(o=>o[2])))for(const[i,q]of c)s.t[i][q]-=LNK}
 // Cada fusión raja el hielo; la segunda lo rompe
 const thaw=s=>{for(const a of s.t)for(let q=0;q<a.length;q++)if(ice(a[q]))a[q]+=crk(a[q])?-CRK-ICE:CRK};
-// Bomba: hasta 8 fichas sueltas de encima, empezando por los montones más pequeños. Devuelve [bandeja, cuántas]
-function blast(s,i){let left=8;const out=[];while(left>0){const o=[];for(let j=0;j<count(s);j++){const a=s.t[j];if(j!==i&&isOpen(s,j)&&a.length&&val(a[a.length-1])<RAIN)o.push([group(a),val(a[a.length-1]),j])}o.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(!o.length||o[0][0]>Math.min(left,4))break;const[n,,j]=o[0];s.t[j].length-=n;left-=n;out.push([j,n])}return out}
 // Tres fusiones sin repartir = combo: regala un arcoíris para el próximo reparto
-function fuse(s,i){const v=val(s.t[i][0]);s.cb=(s.cb||0)+1;if(s.cb%3===0)s.gift=(s.gift||0)+1;if(s.gl)for(const g of s.gl)if(g[0]===v+1)g[2]+=2;if(s.od){const q=s.od.indexOf(v);if(q>=0)s.od.splice(q,1)}s.got+=s.t[i].filter(star).length;s.fus++;const boom=s.t[i].some(bmb);s.t[i]=[];thaw(s);s.boom=boom?blast(s,i):null;if(s.c&&s.c.g[0]==='coin'&&v+1===s.c.g[1])s.made++;s.t[i]=[v+1,v+1];return v}
+function fuse(s,i){const v=val(s.t[i][0]);s.cb=(s.cb||0)+1;if(s.cb%3===0)s.gift=(s.gift||0)+1;if(s.gl)for(const g of s.gl)if(g[0]===v+1)g[2]+=2;if(s.od){const q=s.od.indexOf(v);if(q>=0)s.od.splice(q,1)}s.got+=s.t[i].filter(star).length;s.fus++;s.t[i]=[];thaw(s);if(s.c&&s.c.g[0]==='coin'&&v+1===s.c.g[1])s.made++;s.t[i]=[v+1,v+1];return v}
 // Metas: ['fuse',cuántas] ['star',cuántas] ['coin',valor,cuántas veces] ['ord',[valores que piden]]
 const progress=s=>s.c.g[0]==='ord'?[s.c.g[1].length-s.od.length,s.c.g[1].length]:s.c.g[0]==='fuse'?[s.fus,s.c.g[1]]:s.c.g[0]==='star'?[s.got,s.c.g[1]]:[s.made,s.c.g[2]];
 const won=s=>!!s.c&&progress(s)[0]>=progress(s)[1];
