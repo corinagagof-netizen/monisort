@@ -4,7 +4,9 @@ Juego de ordenar fichas, sin anuncios ni compras. Junta 10 iguales en una bandej
 
 - **Partida continua**: al superar un nivel el tablero sigue igual y cambian las metas. Se empieza con 8 bandejas y se abren hasta 15. Si te quedas sin hueco, vuelves al principio de ese nivel, nunca a cero.
 - Tres ayudas: deshacer, ordenar y martillo (vacía una bandeja). Se ganan subiendo de nivel.
-- Mesa y fichas en 3D con WebGL, sin librerías (sin 3D en el móvil, se dibuja en plano). Cuatro colores de mesa y tres sonidos de ficha, generados en el propio juego.
+- Mesa y fichas en 3D con WebGL, sin librerías (sin 3D en el móvil, se dibuja en plano). Las fichas quietas se guardan en una imagen y solo se redibuja lo que se mueve; si aun así va justo, baja la resolución sola.
+- Seis salones de casino que cambian cada 5 niveles y tres sonidos de ficha, generados en el propio juego.
+- Con cada fusión se ganan fichas para comprar ayudas cuando se acaban. No hay compras con dinero.
 - Aparte, 300 puzles con estrellas y un reto diario. Un solucionador ha ganado cada puzle sin usar ayudas.
 
 ## Archivos
