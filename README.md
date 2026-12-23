@@ -22,3 +22,8 @@ Juego de ordenar fichas, sin anuncios ni compras. Junta 10 iguales en una bandej
 - `tools/probar.js`: comprueba que todos los niveles de `index.html` se pueden ganar.
 
 Para probarlo en local: `python3 -m http.server`
+
+## Créditos
+
+- Iconos: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), © Microsoft Corporation, licencia MIT (texto en `LICENCIA-ICONOS.txt`). La ruleta y la flecha son propias.
+- Letras: Alfa Slab One (nombre del juego), Passion One y Barlow Condensed, de Google Fonts, licencia OFL.
