@@ -1,0 +1,35 @@
+{
+ "id": "./",
+ "name": "Monisort",
+ "short_name": "Monisort",
+ "description": "Ordena monedas y fúndelas. Sin anuncios.",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#8ed4d2",
+ "theme_color": "#d8343f",
+ "categories": [
+  "games",
+  "puzzle"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
