@@ -2,7 +2,7 @@
 
 Juego de ordenar fichas, sin anuncios ni compras. Junta 10 iguales en una bandeja y se funden en 2 del número siguiente.
 
-- **Partida continua**: al superar un nivel el tablero sigue igual y cambian las metas. Se empieza con 5 bandejas y se van abriendo por nivel (hasta 15) o antes, pagando con las fichas ganadas jugando. Si te quedas sin hueco, vuelves al principio de ese nivel, nunca a cero.
+- **Partida continua**: al superar un nivel el tablero sigue igual y cambian las metas. Se empieza con 5 bandejas y se van abriendo por nivel (hasta 10). En cada nivel entra un número más alto y se va el más bajo: del 1 al 10, del 2 al 11... Con las fichas ganadas se puede abrir una bandeja extra, que dura hasta acabar el nivel. Si te quedas sin hueco, vuelves al principio de ese nivel, nunca a cero.
 - Fichas especiales que se van estrenando: de oro (nivel 2), helada (3), arcoíris (4), tapada (6) y encadenadas (10). Cada 5 niveles hay uno difícil con premio triple.
 - Tres ayudas: deshacer, ordenar y martillo (vacía una bandeja). Se ganan subiendo de nivel.
 - Tienda: ayudas, cuatro juegos de fichas (Caramelo, Mármol, Neón e Imperial) y tres mesas (Tokio, Alaska y Dubái). Se paga solo con fichas ganadas jugando.
