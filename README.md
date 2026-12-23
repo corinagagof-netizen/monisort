@@ -3,6 +3,7 @@
 Juego de ordenar monedas, sin anuncios ni compras. Junta 10 iguales en una bandeja y se funden en 2 del número siguiente.
 
 - 300 niveles en 10 mundos (después sigue con variantes), reto diario y modo infinito.
+- Clientes que piden colores, monedas arcoíris (3 fusiones sin repartir regalan una), monedas tapadas, bandejas cerradas y heladas.
 - Cada nivel lo ha ganado un solucionador sin usar ayudas, y dentro de los repartos que piden las 3 estrellas.
 
 ## Archivos
