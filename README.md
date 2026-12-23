@@ -6,7 +6,7 @@ Juego de ordenar fichas, sin anuncios ni compras. Junta 10 iguales en una bandej
 - Tres ayudas: deshacer, ordenar y martillo (vacía una bandeja). Se ganan subiendo de nivel.
 - Menú de inicio, ruleta diaria (un giro gratis al día y otro cada 3 niveles) y tres misiones que cambian cada día.
 - Mesa nueva cada 15 niveles: el tablero se vacía y se sigue con fichas más altas.
-- Música de salón suave y murmullo de gente de fondo (cada uno se quita en Ajustes), y aplausos al superar niveles. El murmullo es una grabación real: «crowd int medium murmur restaurant busy», de kyles, [Freesound 455727](https://freesound.org/s/455727/), licencia CC0.
+- Música de salón suave y murmullo de gente de fondo (cada uno se quita en Ajustes). El murmullo es una grabación real: «crowd int medium murmur restaurant busy», de kyles, [Freesound 455727](https://freesound.org/s/455727/), licencia CC0.
 - Mesa y fichas en 3D con WebGL, sin librerías (sin 3D en el móvil, se dibuja en plano). Las fichas quietas se guardan en una imagen y solo se redibuja lo que se mueve; si aun así va justo, baja la resolución sola.
 - Seis salones de casino que cambian cada 5 niveles y tres sonidos de ficha, generados en el propio juego.
 - Con cada fusión se ganan fichas para comprar ayudas cuando se acaban. No hay compras con dinero.
