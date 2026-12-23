@@ -1118,12 +1118,12 @@ const slot=()=>S.day?'day':S.c?'lvl':'run',save=()=>store(slot(),{S,hist});
 const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>12)hist.shift()};
 const done=()=>S.over||S.done;
 // Ayudas: si no quedan, se compran con las fichas ganadas jugando (nada de dinero de verdad)
-const PRICE={undo:30,tidy:80,ham:100},can=k=>S[k]>0||!S.c&&(S.pts||0)>=PRICE[k];
+const PRICE={tidy:200,ham:250,undo:150,spin:200},can=k=>S[k]>0||!S.c&&(S.pts||0)>=PRICE[k];
 // Gasta n fichas de la partida (también desde un puzle) y aplica f. Se descuenta además del deshacer y del punto de vuelta, para que no regresen
 function spend(n,f){const o=S.c?load('run',null):null,s=o?o.S:S.c?null:S;if(!s||(s.pts||0)<n)return false;const ap=q=>{q.pts=Math.max(0,(q.pts||0)-n);f?.(q)};ap(s);if(o){o.hist=(o.hist||[]).map(j=>{const q=JSON.parse(j);ap(q);return JSON.stringify(q)});store('run',o)}else{hist=hist.map(j=>{const q=JSON.parse(j);ap(q);return JSON.stringify(q)});save()}const c=load('cp',null);if(c){ap(c);store('cp',c)}return true}
 const owns=(t,id)=>(t==='fic'?FIC:MESAS)[id].p?!!P.own?.includes(t+id):true;
 // Tienda: se paga con fichas ganadas jugando, nunca con dinero
-const TIE=[['tidy',1,80,'varita','Ordenar'],['ham',1,100,'martillo','Martillo'],['undo',3,30,'volver','Deshacer'],['spin',1,150,'ruleta','Un giro']];let ask='';
+const TIE=[['tidy',1,PRICE.tidy,'varita','Ordenar'],['ham',1,PRICE.ham,'martillo','Martillo'],['undo',3,PRICE.undo,'volver','Deshacer'],['spin',1,PRICE.spin,'ruleta','Un giro']];let ask='';
 function shop(){const w=runS()?.pts||0,fmt=n=>n.toLocaleString('es').replace(/^(\d)(\d{3})$/,'$1.$2');$('sB').textContent=fmt(w);
   const pr=(n,key,own,on)=>own?`<b class="${on?'on':'tu'}">${on?'Puesta':'Usar'}</b>`:ask===key?'<b class="ok">¿Seguro?</b>':`<b class="${w<n?'no':''}"><i class="i" style="--i:var(--i-moneda)"></i>${fmt(n)}</b>`;
   $('sA').innerHTML=TIE.map(([k,,n,i,t])=>`<button data-k="${k}"><i class="i" style="--i:var(--i-${i})"></i><em>×${TIE.find(q=>q[0]===k)[1]}</em><span>${t}</span>${pr(n)}</button>`).join('');
