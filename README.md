@@ -5,6 +5,7 @@ Juego de ordenar fichas, sin anuncios ni compras. Junta 10 iguales en una bandej
 - **Partida continua**: al superar un nivel el tablero sigue igual y cambian las metas. Se empieza con 5 bandejas y se van abriendo por nivel (hasta 15) o antes, pagando con las fichas ganadas jugando. Si te quedas sin hueco, vuelves al principio de ese nivel, nunca a cero.
 - Fichas especiales que se van estrenando: de oro (nivel 2), helada (3), arcoíris (4), tapada (6), bomba (8) y encadenadas (10). Cada 5 niveles hay uno difícil con premio triple.
 - Tres ayudas: deshacer, ordenar y martillo (vacía una bandeja). Se ganan subiendo de nivel.
+- Tienda: ayudas, cuatro juegos de fichas (Caramelo, Mármol, Neón e Imperial) y tres mesas (Tokio, Alaska y Dubái). Se paga solo con fichas ganadas jugando.
 - Menú de inicio, ruleta diaria (un giro gratis al día y otro cada 3 niveles) y tres misiones que cambian cada día.
 - Mesa nueva cada 15 niveles: el tablero se vacía y se sigue con fichas más altas.
 - Música de salón suave de fondo (se quita en Ajustes).
