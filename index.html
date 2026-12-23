@@ -244,7 +244,7 @@ dialog button{border-radius:14px}h2{font:400 26px/1.15 var(--dis)}
 <div class="sr" id="live" aria-live="polite"></div>
 <dialog id="menu" aria-label="Ajustes"><div>
   <button class="x" id="menuX" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Ajustes</h2>
-  <div><label>Sonido<input type="checkbox" id="oS"></label><label>Música de salón<input type="checkbox" id="oA"></label><label>Vibración<input type="checkbox" id="oV"></label></div>
+  <div><label>Sonido<input type="checkbox" id="oS"></label><label>Música<input type="checkbox" id="oA"></label><label>Gente de fondo<input type="checkbox" id="oG"></label><label>Vibración<input type="checkbox" id="oV"></label></div>
   <h3>Salón</h3><div id="skins"></div><h3>Sonido de las fichas</h3><div id="kits"></div>
   <button class="main" id="close">Seguir</button>
   <button id="restart">Empezar de nuevo</button>
@@ -687,9 +687,11 @@ function song(){const len=BARS*4*BEAT,n=Math.round(len*CR),tail=Math.round(3*CR)
 // Aplauso: unas 36 personas, cada una a su ritmo; empiezan casi a la vez y se van parando
 function clapWave(){const r={seed:77},n=Math.floor(CR*3.4),a=new Float32Array(n);let top=0;for(let k=0;k<36;k++){const f=1000+next(r)*1600,gap=.19+next(r)*.1,stop=1.5+next(r)*1.8,g=.35+next(r)*.65,R1=Math.exp(-3.1416*(300+next(r)*350)/CR),A=2*R1*Math.cos(6.2832*f/CR);for(let t=.02+next(r)*.35;t<stop;t+=gap*(.9+next(r)*.2)){const s=Math.floor(t*CR),v=g*(.7+next(r)*.4)*Math.min(1,t/.35)*Math.min(1,(stop-t)/.7+.15);let x1=0,x2=0;for(let i=0;i<620&&s+i<n;i++){const q=i<150?(next(r)*2-1)*Math.exp(-i/38):0,u=q+A*x1-R1*R1*x2;x2=x1;x1=u;a[s+i]+=u*v}}}
   let l=0;for(let i=0;i<n;i++){l+=.72*(a[i]-l);a[i]=l;top=Math.max(top,Math.abs(l))}for(let i=0;i<n;i++)a[i]=Math.tanh(a[i]/top*3.2);top=1;for(let i=0;i<n;i++)a[i]*=.9/top*Math.min(1,(n-i)/(CR*.3));return a}
-let hall=null;const crowd=()=>{if(hall)hall.gain.setTargetAtTime(opt.sound&&opt.amb?.3:0,ac.currentTime,.9)};
+let hall=null,folk=null;const crowd=()=>{const t=ac?.currentTime;hall?.gain.setTargetAtTime(opt.sound&&opt.amb?.24:0,t,.9);folk?.gain.setTargetAtTime(opt.sound&&opt.gente?.42:0,t,.9)};
 const cheer=(at=0,v=.5)=>play(bank.clap,at,v,.94+Math.random()*.12,(Math.random()-.5)*.3);
-function openHall(){const mk=w=>{const b=ac.createBuffer(1,w.length,CR);b.getChannelData(0).set(w);return b};setTimeout(()=>{bank.clap=mk(clapWave())},60);
+// Gente de verdad: grabación de una sala llena (kyles, Freesound 455727, CC0). El archivo repite 0,25 s a cada lado para que el bucle cierre solo.
+function openFolk(){fetch('gente.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.15;s.loopEnd=40.15;folk=ac.createGain();folk.gain.value=0;s.connect(folk).connect(bus);s.start(0,.15+Math.random()*38);crowd()}).catch(()=>{})}
+function openHall(){openFolk();const mk=w=>{const b=ac.createBuffer(1,w.length,CR);b.getChannelData(0).set(w);return b};setTimeout(()=>{bank.clap=mk(clapWave())},60);
   setTimeout(()=>song().then(a=>{const s=ac.createBufferSource();s.buffer=mk(a);s.loop=true;s.playbackRate.value=2**(mesa().key/12);bank.song=s;hall=ac.createGain();hall.gain.value=0;s.connect(hall).connect(bus);s.start();crowd()}).catch(()=>{}),400)}
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 function wake(){if(!opt.sound)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const sr=ac.sampleRate,mk=w=>{const b=ac.createBuffer(1,w.length,sr);b.getChannelData(0).set(w);return b},lp=ac.createBiquadFilter(),comp=ac.createDynamicsCompressor(),wet=ac.createGain(),room=ac.createConvolver();
@@ -1101,7 +1103,7 @@ addEventListener('pointerup',ev=>{drag=null;act();const i=trays.indexOf(document
 $('deal').onclick=doDeal;$('tidy').onclick=()=>{wake();if(!done()&&!buy('tidy'))doTidy()};$('ham').onclick=()=>{wake();if(done()||buy('ham'))return;aim=!aim;sel=-1;act();if(aim)say('Elige qué vaciar',0,1300);hud()};$('newRun').onclick=e=>{if(e.target.dataset.ok){delete e.target.dataset.ok;$('menu').close();out();newRun()}else{e.target.dataset.ok=1;e.target.textContent='¿Seguro? Vuelves al nivel 1'}};$('undo').onclick=()=>{wake();if(!done()&&!buy('undo'))undo()};$('more').onclick=more;$('again').onclick=()=>{$('end').close();again()};$('restart').onclick=()=>{$('menu').close();out();again()};
 $('nextB').onclick=()=>{$('win').close();S.day?goRun():start(makeLevel(S.lvl+1))};$('redo').onclick=()=>{$('win').close();again()};$('newsB').onclick=()=>{wake();$('news').close()};
 $('menuB').onclick=()=>{wake();if(S.done)return;aim=false;skins();$('newRun').textContent='Partida nueva';$('newRun').hidden=!!S.c;$('restart').textContent=S.c?'Empezar de nuevo':'Volver al principio del nivel '+S.l;$('menu').showModal()};$('menuX').onclick=()=>$('close').onclick();$('close').onclick=()=>{$('menu').close();if(home)homeUI()};for(const q of['end','win'])$(q).oncancel=e=>e.preventDefault();
-opt.amb??=true;for(const[id,k]of[['oS','sound'],['oA','amb'],['oV','vib']]){$(id).checked=opt[k];$(id).onchange=e=>{opt[k]=e.target.checked;store('opt',opt);wake();crowd();cache.clear();act()}}
+opt.amb??=true;opt.gente??=true;for(const[id,k]of[['oS','sound'],['oA','amb'],['oG','gente'],['oV','vib']]){$(id).checked=opt[k];$(id).onchange=e=>{opt[k]=e.target.checked;store('opt',opt);wake();crowd();cache.clear();act()}}
 addEventListener('resize',()=>layout());
 
 setMesa();if(!(P.mode==='day'&&load('day',null)?.S?.day===today()&&resume('day')||P.mode==='lvl'&&resume('lvl')))goRun();
