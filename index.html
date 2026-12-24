@@ -1517,6 +1517,8 @@ addEventListener('resize',()=>{layout();if(home)homeUI()});addEventListener('pag
 useFic(opt.fic&&owns('fic',opt.fic)?opt.fic:'clasica');if(opt.mesa!=='auto'&&!(MESAS[opt.mesa]&&owns('mesa',opt.mesa)))opt.mesa='auto';setMesa();if(!(P.mode==='day'&&load('day',null)?.S?.day===today()&&resume('day')||P.mode==='lvl'&&resume('lvl')))goRun();
 document.body.classList.add('home');homeUI();
 const ready=()=>{cache.clear();if(home)homeUI();fxKey='';if(GL){GL.fonts();GL.bake()}paint();act()};for(const q of[SK.num(30),SK.dis(30)])document.fonts?.load(q).then(ready).catch(()=>{});
+// Android deja el juego dormido al salir, y al volver no se vuelve a cargar: se mira entonces si hay versión nueva. Se pone sola en el inicio, o al regresar; nunca a mitad de una jugada ni de un encargo
+if('serviceWorker' in navigator){const sw=navigator.serviceWorker;let mirado=Date.now(),pedida=false,hay=false,toque=0;const pon=vuelve=>{if(!hay||document.hidden)return;const libre=home&&!document.querySelector('dialog[open]')&&['cas','wheel','end'].every(q=>$(q).hidden)&&Date.now()-toque>1500;if(libre||vuelve&&!S.c){hay=false;location.reload()}};addEventListener('pointerdown',()=>toque=Date.now(),true);sw.addEventListener('controllerchange',()=>{if(pedida&&!hay){hay=true;pon();setInterval(()=>pon(),1500)}});document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(hay)return pon(true);if(Date.now()-mirado<6e4)return;mirado=Date.now();sw.getRegistration().then(r=>{pedida=true;return r?.update()}).catch(()=>{})})}
 requestAnimationFrame(frame);
 }
 </script>
