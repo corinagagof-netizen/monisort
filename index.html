@@ -409,7 +409,7 @@ function useful(s){const o=count(s);let alt=null;for(let i=0;i<o;i++)for(let j=0
 // Lo que trae el próximo reparto: tandas [valor, cuántas]. No mira el tablero, así que se puede enseñar antes.
 function runs(s){const lo=s.c?1:lowAt(s.l),k=s.c?s.c.k:kindsAt(s.l),out=[];let left=dealSize(s);while(left>0){const n=Math.min(left,(s.c?1:2)+Math.floor(next(s)*3));out.push([lo+Math.floor(next(s)*k),n]);left-=n}return out}
 const peek=s=>runs({...s});
-// Arcoíris del reparto número k: los regalados por combo y los que tocan. No gasta la semilla, así que se puede preguntar antes
+// Arcoíris del reparto número k (s.gift: los que debía una partida guardada con las reglas de antes). No gasta la semilla, así que se puede preguntar antes
 const rains=(s,k)=>Math.min(hold(s),(s.gift||0)+(s.c?s.c.r&&k>0&&k%s.c.r===0?1:0:debut(s)==='rain'||next({seed:s.seed^0x5bd1e995})<odds(s,'rain')?1:0));
 // Cuántos arcoíris caben todavía: en la partida nunca hay más de ARCO en la mesa, para que no se puedan amontonar
 function hold(s){return s.c?9:Math.max(0,ARCO-s.t.flat().filter(x=>val(x)===RAIN).length)}
@@ -428,8 +428,8 @@ function reveal(s){for(let i=0;i<count(s);i++)if(isOpen(s,i)){const a=s.t[i];for
 function unlink(s){const c=[];s.t.forEach((a,i)=>a.forEach((x,q)=>lnk(x)&&c.push([i,q,q>=a.length-group(a)])));if(c.length&&(c.length<2||c.every(o=>o[2])))for(const[i,q]of c)s.t[i][q]-=LNK}
 // Cada fusión raja el hielo; la segunda lo rompe
 const thaw=s=>{for(const a of s.t)for(let q=0;q<a.length;q++)if(ice(a[q]))a[q]+=crk(a[q])?-CRK-ICE:CRK};
-// Tres fusiones sin repartir = combo: regala un arcoíris para el próximo reparto, o 30 fichas si ya no caben más
-function fuse(s,i){const v=val(s.t[i][0]);s.cb=(s.cb||0)+1;if(s.c&&s.c.n&&s.cb===2)s.ex=(s.ex||0)+1;if(s.cb%3===0){if(hold(s)>(s.gift||0))s.gift=(s.gift||0)+1;else s.pts=(s.pts||0)+30}if(s.gl)for(const g of s.gl)if(g[0]===v+1)g[2]+=2;if(s.od){const q=s.od.indexOf(v);if(q>=0)s.od.splice(q,1)}s.got+=s.t[i].filter(star).length;s.fus++;s.t[i]=[];thaw(s);if(s.c&&s.c.g[0]==='coin'&&v+1===s.c.g[1])s.made++;s.t[i]=[v+1,v+1];return v}
+// Tres fusiones sin repartir = combo: sale un arcoíris en el acto, encima de lo recién fundido, o 30 fichas si ya no caben más
+function fuse(s,i){const v=val(s.t[i][0]);s.cb=(s.cb||0)+1;if(s.c&&s.c.n&&s.cb===2)s.ex=(s.ex||0)+1;const rb=s.cb%3===0&&hold(s)>0;if(s.cb%3===0&&!rb)s.pts=(s.pts||0)+30;if(s.gl)for(const g of s.gl)if(g[0]===v+1)g[2]+=2;if(s.od){const q=s.od.indexOf(v);if(q>=0)s.od.splice(q,1)}s.got+=s.t[i].filter(star).length;s.fus++;s.t[i]=[];thaw(s);if(s.c&&s.c.g[0]==='coin'&&v+1===s.c.g[1])s.made++;s.t[i]=rb?[v+1,v+1,RAIN]:[v+1,v+1];return v}
 // Metas: ['fuse',cuántas] ['star',cuántas] ['coin',valor,cuántas veces] ['ord',[valores que piden]]
 const progress=s=>s.c.g[0]==='ord'?[s.c.g[1].length-s.od.length,s.c.g[1].length]:s.c.g[0]==='fuse'?[s.fus,s.c.g[1]]:s.c.g[0]==='star'?[s.got,s.c.g[1]]:[s.made,s.c.g[2]];
 // Casino: c.m = repartos que da el encargo; c.n = en qué repartos funde Natalia (duelo). s.ex = repartos de más, comprados o ganados
@@ -547,7 +547,7 @@ const LV=[
 {"k":6,"t":9,"g":["coin",7,2],"z":8,"f":3,"s":1173550167,"p":10,"lock":[0,0,0,0,0,0,0,0,2]},
 {"k":6,"t":8,"g":["star",7],"z":6,"f":4,"s":559367456,"p":14,"lock":[0,0,0,0,0,0,3,1]},
 {"k":5,"t":8,"g":["fuse",8],"z":7,"f":3,"s":742954407,"p":10,"lock":[]},
-{"k":7,"t":10,"g":["ord",[4,3,7,3,5]],"z":10,"r":2,"f":3,"s":970347299,"p":5,"lock":[0,0,0,0,0,0,0,0,2,1],"ice":[9,8]},
+{"k":7,"t":10,"g":["ord",[4,3,7,3,5]],"z":10,"r":2,"f":3,"s":970347299,"p":7,"lock":[0,0,0,0,0,0,0,0,2,1],"ice":[9,8]},
 {"k":6,"t":9,"g":["coin",7,2],"z":9,"f":3,"s":966139868,"p":11,"lock":[]},
 {"k":5,"t":8,"g":["fuse",7],"z":8,"r":2,"f":3,"s":244838492,"p":8,"lock":[]},
 {"k":5,"t":8,"g":["star",6],"z":10,"f":2,"s":626683548,"p":5,"lock":[]},
@@ -581,7 +581,7 @@ const LV=[
 {"k":6,"t":9,"g":["fuse",7],"z":8,"f":3,"s":1331175452,"p":8,"lock":[0,0,0,0,0,0,0,0,1]},
 {"k":5,"t":9,"g":["ord",[3,4,4,2,4]],"z":9,"r":4,"f":3,"s":1998210962,"p":5,"lock":[0,0,0,0,0,0,0,3,1],"ice":[8,7]},
 {"k":5,"t":8,"g":["coin",6,2],"z":8,"f":3,"s":394611550,"p":9,"lock":[0,0,0,0,0,0,0,1],"h":49,"ice":[7]},
-{"k":7,"t":11,"g":["fuse",9],"z":11,"f":3,"s":1844386203,"p":7,"lock":[],"h":36},
+{"k":7,"t":11,"g":["fuse",9],"z":11,"f":3,"s":1844386203,"p":8,"lock":[],"h":36},
 {"k":5,"t":9,"g":["star",8],"z":9,"r":2,"f":3,"s":1327287015,"p":5,"lock":[0,0,0,0,0,0,0,0,1]},
 {"k":5,"t":9,"g":["ord",[4,4,2,3,1]],"z":10,"r":2,"f":3,"s":1477840457,"p":7,"lock":[],"h":42},
 {"k":6,"t":10,"g":["coin",7,3],"z":9,"f":4,"s":1451248183,"p":16,"lock":[0,0,0,0,0,0,0,3,2,2]},
@@ -628,7 +628,7 @@ const LV=[
 {"k":6,"t":10,"g":["star",8],"z":11,"r":4,"f":4,"s":1865788777,"p":5,"lock":[],"h":39},
 {"k":6,"t":9,"g":["fuse",9],"z":10,"f":3,"s":949137764,"p":8,"lock":[]},
 {"k":7,"t":11,"g":["ord",[5,3,5,4,1]],"z":13,"f":3,"s":113807697,"p":8,"lock":[]},
-{"k":6,"t":10,"g":["coin",7,4],"z":9,"f":4,"s":291249851,"p":13,"lock":[]},
+{"k":6,"t":10,"g":["coin",7,4],"z":9,"f":4,"s":291249851,"p":16,"lock":[]},
 {"k":8,"t":12,"g":["fuse",8],"z":11,"f":4,"s":336179859,"p":6,"lock":[],"h":65},
 {"k":8,"t":12,"g":["star",9],"z":12,"f":4,"s":1357291119,"p":5,"lock":[]},
 {"k":8,"t":12,"g":["ord",[3,2,3,1,4]],"z":13,"r":3,"f":3,"s":1948302152,"p":7,"lock":[0,0,0,0,0,0,0,0,0,0,0,2],"ice":[11]},
@@ -638,8 +638,8 @@ const LV=[
 {"k":8,"t":12,"g":["ord",[7,2,5,2,4]],"z":13,"f":3,"s":800746231,"p":8,"lock":[],"h":25},
 {"k":6,"t":10,"g":["coin",7,3],"z":11,"f":3,"s":430182502,"p":8,"lock":[0,0,0,0,0,0,0,0,0,2],"h":45,"ice":[9]},
 {"k":8,"t":11,"g":["fuse",10],"z":13,"f":3,"s":998575093,"p":8,"lock":[]},
-{"k":8,"t":12,"g":["star",8],"z":12,"r":4,"f":4,"s":343389365,"p":5,"lock":[],"h":35},
-{"k":7,"t":11,"g":["ord",[4,1,2,5,5,3]],"z":14,"f":3,"s":709727460,"p":6,"lock":[]},
+{"k":8,"t":12,"g":["star",8],"z":12,"r":4,"f":4,"s":343389365,"p":7,"lock":[],"h":35},
+{"k":7,"t":11,"g":["ord",[4,1,2,5,5,3]],"z":14,"f":3,"s":709727460,"p":9,"lock":[]},
 {"k":7,"t":11,"g":["coin",8,4],"z":14,"f":3,"s":235251302,"p":15,"lock":[]},
 {"k":6,"t":10,"g":["star",8],"z":8,"f":5,"s":545635788,"p":10,"lock":[0,0,0,0,0,0,0,0,0,1]},
 {"k":8,"t":11,"g":["fuse",9],"z":13,"r":3,"f":3,"s":170652461,"p":7,"lock":[]},
@@ -655,23 +655,23 @@ const LV=[
 {"k":6,"t":10,"g":["coin",7,4],"z":12,"f":3,"s":94423467,"p":19,"lock":[]},
 {"k":8,"t":12,"g":["fuse",8],"z":11,"f":4,"s":1464709076,"p":8,"lock":[0,0,0,0,0,0,0,0,0,0,0,2]},
 {"k":6,"t":8,"g":["star",8],"z":8,"r":4,"f":4,"s":209740008,"p":8,"lock":[]},
-{"k":6,"t":10,"g":["ord",[1,1,1,4,6]],"z":13,"f":3,"s":1720881836,"p":9,"lock":[],"h":58},
+{"k":6,"t":10,"g":["ord",[1,1,1,4,6]],"z":13,"f":3,"s":1720881836,"p":12,"lock":[],"h":58},
 {"k":6,"t":9,"g":["coin",7,3],"z":7,"r":4,"f":5,"s":771551995,"p":10,"lock":[0,0,0,0,0,0,0,0,1]},
 {"k":8,"t":12,"g":["star",9],"z":10,"f":4,"s":1205679884,"p":5,"lock":[0,0,0,0,0,0,0,0,0,0,4,1],"h":46,"ice":[11,10]},
 {"k":7,"t":11,"g":["fuse",9],"z":10,"f":4,"s":1809517367,"p":6,"lock":[0,0,0,0,0,0,0,0,0,0,2],"h":31,"ice":[10]},
-{"k":6,"t":10,"g":["ord",[3,6,1,6,4]],"z":11,"r":3,"f":4,"s":363429473,"p":7,"lock":[]},
-{"k":8,"t":12,"g":["coin",9,3],"z":10,"r":3,"f":4,"s":1925270115,"p":14,"lock":[0,0,0,0,0,0,0,0,0,0,0,2],"ice":[11]},
+{"k":6,"t":10,"g":["ord",[3,6,1,6,4]],"z":11,"r":3,"f":4,"s":363429473,"p":8,"lock":[]},
+{"k":8,"t":12,"g":["coin",9,3],"z":10,"r":3,"f":4,"s":1925270115,"p":20,"lock":[0,0,0,0,0,0,0,0,0,0,0,2],"ice":[11]},
 {"k":7,"t":11,"g":["fuse",9],"z":14,"r":3,"f":3,"s":322366782,"p":6,"lock":[],"h":23},
 {"k":8,"t":12,"g":["star",7],"z":12,"f":4,"s":1727452076,"p":6,"lock":[0,0,0,0,0,0,0,0,0,0,3,1]},
-{"k":7,"t":11,"g":["ord",[5,7,4,6,2]],"z":10,"f":4,"s":1435028635,"p":7,"lock":[],"h":47},
+{"k":7,"t":11,"g":["ord",[5,7,4,6,2]],"z":10,"f":4,"s":1435028635,"p":9,"lock":[],"h":47},
 {"k":6,"t":10,"g":["coin",7,3],"z":11,"r":3,"f":3,"s":1317820893,"p":13,"lock":[],"h":29},
 {"k":7,"t":9,"g":["star",7],"z":12,"f":3,"s":1802720287,"p":5,"lock":[]},
 {"k":6,"t":10,"g":["fuse",9],"z":13,"r":4,"f":3,"s":904412524,"p":5,"lock":[]},
 {"k":8,"t":12,"g":["ord",[7,2,8,8,8]],"z":18,"f":3,"s":816762812,"p":6,"lock":[],"h":30},
 {"k":6,"t":10,"g":["coin",7,3],"z":12,"f":3,"s":1803159693,"p":6,"lock":[0,0,0,0,0,0,0,0,0,2],"h":44,"ice":[9]},
 {"k":6,"t":9,"g":["fuse",8],"z":10,"r":4,"f":4,"s":585574111,"p":6,"lock":[0,0,0,0,0,0,0,0,2],"h":35,"ice":[8]},
-{"k":7,"t":10,"g":["star",9],"z":9,"f":4,"s":1362452273,"p":6,"lock":[],"h":53},
-{"k":7,"t":11,"g":["ord",[1,5,2,2,2]],"z":11,"r":3,"f":4,"s":1179132963,"p":10,"lock":[0,0,0,0,0,0,0,0,0,0,2],"h":51},
+{"k":7,"t":10,"g":["star",9],"z":9,"f":4,"s":1362452273,"p":10,"lock":[],"h":53},
+{"k":7,"t":11,"g":["ord",[1,5,2,2,2]],"z":11,"r":3,"f":4,"s":1179132963,"p":13,"lock":[0,0,0,0,0,0,0,0,0,0,2],"h":51},
 {"k":6,"t":9,"g":["coin",7,3],"z":8,"f":5,"s":1061797608,"p":6,"lock":[0,0,0,0,0,0,0,0,1],"h":50},
 {"k":8,"t":11,"g":["star",8],"z":9,"f":5,"s":1632619089,"p":6,"lock":[0,0,0,0,0,0,0,0,5,4,1],"h":42},
 {"k":8,"t":11,"g":["fuse",8],"z":10,"f":4,"s":1741937741,"p":7,"lock":[]},
@@ -684,7 +684,7 @@ const LV=[
 {"k":6,"t":10,"g":["star",8],"z":8,"r":2,"f":5,"s":1284479011,"p":6,"lock":[0,0,0,0,0,0,0,0,0,2],"ice":[9]},
 {"k":8,"t":12,"g":["fuse",10],"z":16,"r":4,"f":3,"s":469417200,"p":5,"lock":[]},
 {"k":6,"t":10,"g":["ord",[5,5,4,3,2,5]],"z":10,"f":4,"s":412722604,"p":9,"lock":[]},
-{"k":6,"t":9,"g":["coin",7,3],"z":10,"f":3,"s":2118456986,"p":14,"lock":[]},
+{"k":6,"t":9,"g":["coin",7,3],"z":10,"f":3,"s":2118456986,"p":16,"lock":[]},
 {"k":8,"t":10,"g":["fuse",8],"z":10,"f":4,"s":1576635880,"p":9,"lock":[],"h":57},
 {"k":7,"t":11,"g":["star",9],"z":9,"f":5,"s":1462126242,"p":5,"lock":[0,0,0,0,0,0,0,0,0,0,1],"ice":[10]},
 {"k":8,"t":12,"g":["ord",[7,6,4,5,1,6]],"z":14,"f":3,"s":963248923,"p":8,"lock":[]},
@@ -718,13 +718,13 @@ const LV=[
 {"k":6,"t":9,"g":["ord",[4,6,1,2,4,5]],"z":11,"f":3,"s":1832896102,"p":11,"lock":[]},
 {"k":8,"t":10,"g":["coin",9,3],"z":8,"f":5,"s":946144976,"p":12,"lock":[0,0,0,0,0,0,0,0,0,2],"h":29},
 {"k":6,"t":10,"g":["fuse",9],"z":9,"f":4,"s":1998559538,"p":8,"lock":[0,0,0,0,0,0,0,0,0,1],"h":43},
-{"k":6,"t":10,"g":["star",8],"z":9,"r":2,"f":5,"s":294361276,"p":5,"lock":[0,0,0,0,0,0,0,0,0,1],"ice":[9]},
+{"k":6,"t":10,"g":["star",8],"z":9,"r":2,"f":5,"s":294361276,"p":6,"lock":[0,0,0,0,0,0,0,0,0,1],"ice":[9]},
 {"k":7,"t":11,"g":["ord",[5,4,4,1,7]],"z":13,"r":2,"f":3,"s":274473850,"p":7,"lock":[],"h":63},
 {"k":6,"t":9,"g":["coin",7,3],"z":8,"f":5,"s":1121221264,"p":7,"lock":[0,0,0,0,0,0,0,0,1]},
 {"k":6,"t":9,"g":["star",8],"z":8,"r":3,"f":4,"s":315895749,"p":8,"lock":[],"h":44},
 {"k":7,"t":10,"g":["fuse",8],"z":11,"f":3,"s":1905109596,"p":6,"lock":[]},
 {"k":6,"t":10,"g":["ord",[1,3,2,5,6,1]],"z":10,"f":4,"s":1569594455,"p":10,"lock":[]},
-{"k":6,"t":10,"g":["coin",7,3],"z":10,"f":4,"s":1250283367,"p":13,"lock":[]},
+{"k":6,"t":10,"g":["coin",7,3],"z":10,"f":4,"s":1250283367,"p":16,"lock":[]},
 {"k":7,"t":11,"g":["fuse",10],"z":12,"f":3,"s":1850841075,"p":6,"lock":[0,0,0,0,0,0,0,0,0,0,1],"h":57,"ice":[10]},
 {"k":7,"t":11,"g":["star",8],"z":13,"r":4,"f":3,"s":1658148542,"p":7,"lock":[0,0,0,0,0,0,0,0,0,2,1]},
 {"k":6,"t":10,"g":["ord",[1,1,2,6,2]],"z":10,"f":4,"s":1246364819,"p":9,"lock":[],"h":41},
@@ -736,7 +736,7 @@ const LV=[
 {"k":7,"t":11,"g":["fuse",10],"z":10,"f":4,"s":870319829,"p":9,"lock":[],"h":38},
 {"k":8,"t":11,"g":["star",9],"z":11,"f":4,"s":1288357949,"p":6,"lock":[]},
 {"k":8,"t":12,"g":["ord",[7,7,4,8,2]],"z":14,"r":2,"f":3,"s":802980857,"p":9,"lock":[0,0,0,0,0,0,0,0,0,0,0,1]},
-{"k":7,"t":11,"g":["coin",8,3],"z":11,"r":2,"f":4,"s":1001573639,"p":9,"lock":[]},
+{"k":7,"t":11,"g":["coin",8,3],"z":11,"r":2,"f":4,"s":1001573639,"p":10,"lock":[]},
 {"k":6,"t":10,"g":["star",9],"z":9,"f":4,"s":2052726708,"p":7,"lock":[0,0,0,0,0,0,0,0,4,1],"h":20},
 {"k":6,"t":9,"g":["fuse",8],"z":9,"r":4,"f":4,"s":1029485472,"p":8,"lock":[0,0,0,0,0,0,0,0,2]},
 {"k":8,"t":12,"g":["ord",[5,8,6,7,2,8]],"z":13,"f":4,"s":923615775,"p":5,"lock":[]},
@@ -1214,13 +1214,13 @@ const fix=c=>{if(c.mk){c.v=c.mk.v;c.mk=0}if(c.flip){c.v=c.to;c.flip=0}};
 // El hielo que se raja o se rompe y la cadena que se suelta cambian la ficha en su sitio, sin darle la vuelta
 function marks(now){let snd=0;for(const a of V)for(const c of a)if(c.mk&&now>=c.mk.t){const o=c.v,v=c.mk.v,X=c.x+d/2,Y=c.y+d*.35;c.v=v;c.mk=0;if(ice(o)){chips(X,Y,'#e4f6ff',ice(v)?6:14);if(!snd++){thud(0,ice(v)?.35:.6,ice(v)?2.1:1.7);riffle(0,ice(v)?2:4,.35)}}else if(lnk(o)){chips(X,Y,'#cfd6dc',9);if(!snd++){clink(0,8);clink(.06,11);thud(.02,.5,1.6)}}}}
 // Funde las bandejas completas, abre las que tocaba y repite por si encadena. wait = ms hasta que aterriza la última ficha
-function settle(wait){let k=0,st=S.got,gf=S.gift||0;for(let again=true;again;){again=false;for(let i=0;i<count(S);i++){if(!isOpen(S,i)||!full(S.t[i]))continue;const now=performance.now(),at=now+(calm?0:wait+130+k*170),shut=S.t.map((_,q)=>isOpen(S,q)),v=fuse(S,i),win=S.c?0:10*Math.min(5,S.cb||1);if(win){S.pts=(S.pts||0)+win;pop('+'+win,TR[i].x+TR[i].w/2,TR[i].y+d*1.15,at-now+200,24)}
+function settle(wait){let k=0,st=S.got,rb=0;for(let again=true;again;){again=false;for(let i=0;i<count(S);i++){if(!isOpen(S,i)||!full(S.t[i]))continue;const now=performance.now(),at=now+(calm?0:wait+130+k*170),shut=S.t.map((_,q)=>isOpen(S,q)),v=fuse(S,i),win=S.c?0:10*Math.min(5,S.cb||1);if(win){S.pts=(S.pts||0)+win;pop('+'+win,TR[i].x+TR[i].w/2,TR[i].y+d*1.15,at-now+200,24)}
       let oro=0;V[i].forEach((c,j)=>{fix(c);if(star(c.v))oro++;c.end=at+(calm?0:(CAP-1-j)*22);c.gx=spot(i,0).x;c.gy=spot(i,0).y;c.last=j===CAP-1;c.k='f';if(star(c.v))bell((c.end-now)/1000,7);gone.push(c)});const b=at+(calm?0:260);if(oro&&!S.c){S.pts+=25*oro;pop('+'+25*oro,TR[i].x+TR[i].w/2,TR[i].y+d*2,at-now+480,30);pour(Math.max(0,at-now+420),6+oro*3)}
-      V[i]=[0,1].map(j=>({v:v+1,...spot(i,j),t:0,born:b+j*70}));act(at-now+900);if(S.gl&&!calm){const q=S.gl.find(q=>q[0]===v+1);if(q)for(let z=0;z<2;z++){const k=q[2]-2+z;if(k<q[1])jumps.push({v:v+1,k,x:spot(i,0).x+d/2,y:spot(i,0).y+d/2,t:b+260+z*110,b:(z?1:-1)*d*.5});act(b-now+1600)}}
+      V[i]=S.t[i].map((x,j)=>({v:x,...spot(i,j),t:0,born:b+(j>1&&!calm?430:j*70)}));act(at-now+1300);if(S.t[i].length>2){rb=b-now+(calm?0:430);const o=spot(i,2),s0=S;setTimeout(()=>{if(S!==s0)return;for(let z=1;z<7;z++)sparks(o.x+d/2,o.y+d/2,z,4)},rb);for(let q=0;q<6;q++)bell(rb/1000+q*.06,q+4,.22)}if(S.gl&&!calm){const q=S.gl.find(q=>q[0]===v+1);if(q)for(let z=0;z<2;z++){const k=q[2]-2+z;if(k<q[1])jumps.push({v:v+1,k,x:spot(i,0).x+d/2,y:spot(i,0).y+d/2,t:b+260+z*110,b:(z?1:-1)*d*.5});act(b-now+1600)}}
       const s=(at-now)/1000,ch=CHORDS[(S.fus+(S.l||0))%6],up=Math.min(2,Math.floor(((S.cb||1)-1)/2))*12;riffle(s,4,.42);thud(s+.27,.7);ch.forEach((q,z)=>note(s+.27+z*(.055+.012*(S.fus%3)),q+up,.27));chip(s+.33,.5,6);for(const q of[140,230]){const at2=calm?0:b-now;setTimeout(()=>sparks(spot(i,0).x+d/2,spot(i,0).y+d/2,num(v+1),q>200?8:6),at2)}glow(spot(i,0).x+d/2,spot(i,0).y+d/2,v,b-now);k++;again=true;
       S.t.forEach((_,q)=>{if(q<count(S)&&!shut[q]&&isOpen(S,q)&&S.c){const r=TR[q];const now2=S;setTimeout(()=>{if(S!==now2)return;stall();unlid(q);act(900);for(let z=0;z<5;z++)sparks(r.x+r.w/2,r.y+r.h*(.15+z*.18),S.t[q].length?2:3,7);thud(0,.6,1.2);bell(.05,3)},calm?0:b-now)}})}
     show(wait+300+k*170)}
-  if(k){ev('fuse',k);ev('combo',S.cb||1,1);setTimeout(()=>kick(3+Math.min(9,2*(S.cb||1)+k*2)),calm?0:wait+300);buzz([10,60,40]);if((S.gift||0)>gf&&!won(S)&&!cleared(S)){say('¡Combo de '+S.cb+'! Va un arcoíris',wait+350,1900);for(let q=0;q<6;q++)bell(wait/1000+.8+q*.06,q+4,.22)}else if(!S.c&&S.cb>=3&&S.cb%3<k&&!cleared(S))say('¡Combo de '+S.cb+'! +30 fichas',wait+350,1700);else if(k>1&&!won(S)&&!cleared(S))say(['','','¡Doble!','¡Triple!'][k]||'¡Brutal!',wait+350,1100);$('live').textContent=plural(k,'fusión','fusiones')+(S.got>st?', '+plural(S.got-st,...(S.c?['estrella','estrellas']:['ficha de oro','fichas de oro'])):'')}
+  if(k){ev('fuse',k);ev('combo',S.cb||1,1);setTimeout(()=>kick(3+Math.min(9,2*(S.cb||1)+k*2)),calm?0:wait+300);buzz([10,60,40]);if(rb&&!won(S)&&!cleared(S))say('¡Combo de '+S.cb+'! Toma un arcoíris',Math.max(wait+350,rb-150),1900);else if(!S.c&&S.cb>=3&&S.cb%3<k&&!cleared(S))say('¡Combo de '+S.cb+'! +30 fichas',wait+350,1700);else if(k>1&&!won(S)&&!cleared(S))say(['','','¡Doble!','¡Triple!'][k]||'¡Brutal!',wait+350,1100);$('live').textContent=plural(k,'fusión','fusiones')+(S.got>st?', '+plural(S.got-st,...(S.c?['estrella','estrellas']:['ficha de oro','fichas de oro'])):'')}
   if(cleared(S)){levelUp(wait+k*170+450)}return k}
 // Partida: nivel superado. El tablero sigue tal cual; solo cambian las metas y se abren bandejas.
 function levelUp(wait){const old=S.l,op=S.op,lo=lowAt(old+1),wipe=(old+1)%ERA===0,now=performance.now(),before=S.t.map(a=>a.slice()),glWas=S.gl;advance(S);oldGoals={gl:glWas,t:now+(calm?0:wait+1500)};hist=[];let swept=0;
@@ -1328,7 +1328,7 @@ function skins(){$('skins').innerHTML=[['auto',{...MESAS[salaAt(S.l)],n:'Viaje'}
    P.ca = {o:{pieza:estilo}, q: encargos hechos, d: duelo ganado, v: intro vista, f: derrotas seguidas, r: día del último regalo de Luka}.
    Los encargos (S.enc = 1..6, y 7 el duelo) son puzles con repartos contados que desbloquean un mueble; el mueble se paga con fichas de la partida.
    La sala se compone con capas de historia/: cada mueble, en cada estilo, es una imagen colocada según CAPAS [x,y,ancho,alto] en un lienzo de 1000x890. */
-const ENC=[{"k":3,"t":6,"g":["fuse",3],"z":6,"f":2,"lock":[],"s":1035019417,"m":5,"p":4},{"k":4,"t":7,"g":["coin",5,1],"z":6,"f":3,"lock":[],"s":1797488842,"m":7,"p":5},{"k":4,"t":7,"g":["star",4],"z":6,"f":2,"lock":[0,0,0,0,0,0,2],"s":207733764,"m":7,"p":5},{"k":5,"t":8,"g":["fuse",5],"z":9,"f":3,"lock":[0,0,0,0,0,0,1,2],"s":1564812109,"m":6,"p":6},{"k":5,"t":8,"g":["ord",[1,3,5]],"z":8,"f":3,"h":20,"lock":[],"s":1208468801,"m":6,"p":4},{"k":5,"t":9,"g":["coin",6,2],"z":9,"f":3,"lock":[0,0,0,0,0,0,0,1,3],"ice":[8],"s":79831357,"m":6,"p":5},{"k":5,"t":8,"g":["fuse",6],"z":10,"f":3,"lock":[],"s":1857598746,"n":[1,2,3,4,5,6],"p":5}];//ENC
+const ENC=[{"k":3,"t":6,"g":["fuse",3],"z":6,"f":2,"lock":[],"s":1035019417,"m":5,"p":4},{"k":4,"t":7,"g":["coin",5,1],"z":6,"f":3,"lock":[],"s":1797488842,"m":7,"p":5},{"k":4,"t":7,"g":["star",4],"z":6,"f":2,"lock":[0,0,0,0,0,0,2],"s":207733764,"m":7,"p":5},{"k":5,"t":8,"g":["fuse",5],"z":9,"f":3,"lock":[0,0,0,0,0,0,1,2],"s":1564812109,"m":6,"p":6},{"k":5,"t":8,"g":["ord",[1,3,5]],"z":8,"f":3,"h":20,"lock":[],"s":1208468801,"m":6,"p":4},{"k":5,"t":9,"g":["coin",6,2],"z":8,"f":3,"lock":[0,0,0,0,0,0,0,1,3],"ice":[8],"s":735726277,"m":10,"p":8},{"k":5,"t":8,"g":["fuse",6],"z":9,"f":3,"lock":[],"s":978768788,"n":[1,2,4,5,6,7],"p":6}];//ENC
 const CAPAS={"p-corina-c":[406,448,186,324],"p-sofa-clasico-c":[285,295,309,226],"p-cartel-clasico-c":[60,149,227,169],"p-cartel-neon-c":[60,149,227,169],"p-cartel-viejo-c":[115,195,119,87],"p-lampara-clasico-c":[342,186,305,260],"p-lampara-neon-c":[377,170,231,199],"p-lampara-viejo-c":[464,197,24,123],"p-luka-c":[582,576,117,114],"p-mostrador-clasico-c":[340,318,636,323],"p-mostrador-neon-c":[340,318,636,323],"p-mostrador-viejo-c":[340,319,636,322],"p-plantas-clasico-c":[11,348,682,283],"p-plantas-neon-c":[11,348,682,283],"p-plantas-viejo-c":[12,406,662,313],"p-sofa-neon-c":[285,295,309,226],"p-sofa-viejo-c":[302,300,289,221],"p-cartel-clasico-n":[57,149,230,169],"p-cartel-lujo-n":[57,149,230,169],"p-cartel-neon-n":[57,149,230,169],"p-cartel-viejo-n":[113,191,121,94],"p-corina-n":[114,448,503,340],"p-lampara-clasico-n":[136,159,608,326],"p-lampara-lujo-n":[136,159,608,326],"p-lampara-neon-n":[147,163,455,196],"p-lampara-viejo-n":[464,197,24,123],"p-luka-n":[558,576,143,115],"p-mostrador-clasico-n":[332,316,648,332],"p-mostrador-lujo-n":[332,316,648,332],"p-mostrador-neon-n":[332,316,648,332],"p-mostrador-viejo-n":[332,316,648,332],"p-plantas-clasico-n":[9,347,686,286],"p-plantas-lujo-n":[9,347,686,286],"p-plantas-neon-n":[9,347,686,286],"p-plantas-viejo-n":[9,406,669,314],"p-sofa-clasico-n":[284,293,316,228],"p-sofa-lujo-n":[284,293,316,228],"p-sofa-neon-n":[284,293,316,228],"p-sofa-viejo-n":[300,294,297,227],"p-cartel-lujo-c":[60,149,227,169],"p-lampara-lujo-c":[342,186,305,260],"p-mostrador-lujo-c":[340,318,636,323],"p-plantas-lujo-c":[11,348,682,283],"p-sofa-lujo-c":[285,295,309,226],"p-corina-r":[102,448,524,266],"p-luka-r":[561,576,177,118]};//CAPAS
 const PIE=[['obra','Paredes y suelo',500,'las paredes y el suelo'],['mostrador','Mostrador',550,'el mostrador'],['plantas','Plantas',600,'las plantas'],['sofa','Sofá',650,'el sofá'],['lampara','Lámpara',750,'la lámpara'],['cartel','Cartel',950,'el cartel']],EST={clasico:'Clásico',neon:'Neón',lujo:'Lujo'};
 const C_='corina',CF='corina-feliz',CP='corina-preocupada',CE='corina-enfado',M_='mayoral',MF='mayoral-feliz',N_='natalia',NE='natalia-enfado',LU='luka',DU='duque',NOMC={c:'Corina',m:'Mayoral',n:'Natalia',l:'Luka',d:'Duque'};

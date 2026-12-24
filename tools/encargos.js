@@ -13,11 +13,12 @@ const PED=[
  [.78,()=>({k:5,t:8,g:['fuse',5],z:ri(7,9),f:3,lock:L(8,2,1)})],
  [.74,()=>({k:5,t:8,g:['ord',[ri(1,2),3,ri(4,5)]],z:ri(7,9),f:3,h:20,lock:[]})],
  [.68,()=>({k:5,t:9,g:['coin',6,2],z:ri(8,10),f:3,lock:L(9,3,1),ice:[8]})],
- [.62,()=>({k:5,t:8,g:['fuse',6],z:ri(8,10),f:3,lock:[],n:1})]];
+ [.56,()=>({k:5,t:8,g:['fuse',6],z:ri(8,10),f:3,lock:[],n:1})]];
 function busca(q,seg){const[obj,gen]=PED[q];let pick=null,low=9;for(const T=Date.now();Date.now()-T<seg*1000;){const c={...gen(),s:Math.floor(Math.random()*2**31)},duel=!!c.n;if(duel)delete c.n;
   // Primero, cuántos repartos necesita uno bueno; de ahí sale el límite
   const g=play({...c,m:20},2,0);if(!g.win||g.deals<3||g.deals>10)continue;const m=g.deals+(duel?2:ri(1,3));
   if(duel){const b=c.g[1];c.n=Array.from({length:b},(_,i)=>Math.max(1,Math.round(m*(i+1)/b)))}else c.m=m;const h=play(c,2,0);if(!h.win||h.left<1)continue;
-  let w=0;const R=60;for(let i=0;i<R;i++)w+=play(c,1,.12).win;const e=Math.abs(w/R-obj);if(e<low){low=e;pick={...c,p:g.deals+1,w:+(w/R).toFixed(2)}}if(e<.012)break}return pick}
+  // Con 60 partidas se descarta; si promete, se confirma con 240 más para que no sea casualidad
+  let w=0,R=60;for(let i=0;i<R;i++)w+=play(c,1,.12).win;if(Math.abs(w/R-obj)>.1)continue;w=0;R=240;for(let i=0;i<R;i++)w+=play(c,1,.12).win;const e=Math.abs(w/R-obj);if(e<low){low=e;pick={...c,p:g.deals+1,w:+(w/R).toFixed(2)}}if(e<.012)break}return pick}
 if(process.argv[2]==='probar'){const h=require('fs').readFileSync(__dirname+'/../index.html','utf8'),E=JSON.parse(h.match(/const ENC=(\[.*?\]);\/\/ENC/s)[1]);let bad=0;E.forEach((c,i)=>{const r=play(c,2,0);let w=0;for(let k=0;k<200;k++)w+=play(c,1,.12).win;if(!r.win)bad++;console.log(i<6?'encargo '+(i+1):'duelo',r.win?`se gana sin ayudas en ${r.deals} repartos, sobran ${r.left}`:'NO SE GANA',`· despistado ${w/2}%`)});process.exit(bad?1:0)}
 else{const s=+process.argv[2]||6,q=process.argv[3];for(let i=0;i<7;i++)if(q===undefined||+q===i)console.log(JSON.stringify(busca(i,s)))}

@@ -40,7 +40,7 @@ function useful(s){const o=count(s);let alt=null;for(let i=0;i<o;i++)for(let j=0
 // Lo que trae el próximo reparto: tandas [valor, cuántas]. No mira el tablero, así que se puede enseñar antes.
 function runs(s){const lo=s.c?1:lowAt(s.l),k=s.c?s.c.k:kindsAt(s.l),out=[];let left=dealSize(s);while(left>0){const n=Math.min(left,(s.c?1:2)+Math.floor(next(s)*3));out.push([lo+Math.floor(next(s)*k),n]);left-=n}return out}
 const peek=s=>runs({...s});
-// Arcoíris del reparto número k: los regalados por combo y los que tocan. No gasta la semilla, así que se puede preguntar antes
+// Arcoíris del reparto número k (s.gift: los que debía una partida guardada con las reglas de antes). No gasta la semilla, así que se puede preguntar antes
 const rains=(s,k)=>Math.min(hold(s),(s.gift||0)+(s.c?s.c.r&&k>0&&k%s.c.r===0?1:0:debut(s)==='rain'||next({seed:s.seed^0x5bd1e995})<odds(s,'rain')?1:0));
 // Cuántos arcoíris caben todavía: en la partida nunca hay más de ARCO en la mesa, para que no se puedan amontonar
 function hold(s){return s.c?9:Math.max(0,ARCO-s.t.flat().filter(x=>val(x)===RAIN).length)}
@@ -59,8 +59,8 @@ function reveal(s){for(let i=0;i<count(s);i++)if(isOpen(s,i)){const a=s.t[i];for
 function unlink(s){const c=[];s.t.forEach((a,i)=>a.forEach((x,q)=>lnk(x)&&c.push([i,q,q>=a.length-group(a)])));if(c.length&&(c.length<2||c.every(o=>o[2])))for(const[i,q]of c)s.t[i][q]-=LNK}
 // Cada fusión raja el hielo; la segunda lo rompe
 const thaw=s=>{for(const a of s.t)for(let q=0;q<a.length;q++)if(ice(a[q]))a[q]+=crk(a[q])?-CRK-ICE:CRK};
-// Tres fusiones sin repartir = combo: regala un arcoíris para el próximo reparto, o 30 fichas si ya no caben más
-function fuse(s,i){const v=val(s.t[i][0]);s.cb=(s.cb||0)+1;if(s.c&&s.c.n&&s.cb===2)s.ex=(s.ex||0)+1;if(s.cb%3===0){if(hold(s)>(s.gift||0))s.gift=(s.gift||0)+1;else s.pts=(s.pts||0)+30}if(s.gl)for(const g of s.gl)if(g[0]===v+1)g[2]+=2;if(s.od){const q=s.od.indexOf(v);if(q>=0)s.od.splice(q,1)}s.got+=s.t[i].filter(star).length;s.fus++;s.t[i]=[];thaw(s);if(s.c&&s.c.g[0]==='coin'&&v+1===s.c.g[1])s.made++;s.t[i]=[v+1,v+1];return v}
+// Tres fusiones sin repartir = combo: sale un arcoíris en el acto, encima de lo recién fundido, o 30 fichas si ya no caben más
+function fuse(s,i){const v=val(s.t[i][0]);s.cb=(s.cb||0)+1;if(s.c&&s.c.n&&s.cb===2)s.ex=(s.ex||0)+1;const rb=s.cb%3===0&&hold(s)>0;if(s.cb%3===0&&!rb)s.pts=(s.pts||0)+30;if(s.gl)for(const g of s.gl)if(g[0]===v+1)g[2]+=2;if(s.od){const q=s.od.indexOf(v);if(q>=0)s.od.splice(q,1)}s.got+=s.t[i].filter(star).length;s.fus++;s.t[i]=[];thaw(s);if(s.c&&s.c.g[0]==='coin'&&v+1===s.c.g[1])s.made++;s.t[i]=rb?[v+1,v+1,RAIN]:[v+1,v+1];return v}
 // Metas: ['fuse',cuántas] ['star',cuántas] ['coin',valor,cuántas veces] ['ord',[valores que piden]]
 const progress=s=>s.c.g[0]==='ord'?[s.c.g[1].length-s.od.length,s.c.g[1].length]:s.c.g[0]==='fuse'?[s.fus,s.c.g[1]]:s.c.g[0]==='star'?[s.got,s.c.g[1]]:[s.made,s.c.g[2]];
 // Casino: c.m = repartos que da el encargo; c.n = en qué repartos funde Natalia (duelo). s.ex = repartos de más, comprados o ganados
