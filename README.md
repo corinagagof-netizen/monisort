@@ -6,6 +6,7 @@ Juego de ordenar fichas, sin anuncios ni compras. Junta 10 iguales en una bandej
 - Fichas especiales que se van estrenando: de oro (nivel 2), helada (3), arcoíris (4), tapada (6) y encadenadas (10). Cada 5 niveles hay uno difícil con premio triple.
 - Tres ayudas: deshacer, ordenar y martillo (vacía una bandeja). Se ganan subiendo de nivel.
 - Tienda: ayudas, cuatro juegos de fichas (Caramelo, Mármol, Neón e Imperial) y tres mesas (Tokio, Alaska y Dubái). Se paga solo con fichas ganadas jugando.
+- **Casino (modo historia)**: Corina hereda el casino de su abuela Elena y lo levanta con su perro Luka. Mayoral, el crupier, pone encargos (puzles con los repartos contados) que desbloquean muebles; los muebles se pagan con las fichas de la partida y se eligen en tres estilos que se pueden mezclar. Cada sala acaba con un duelo contra Natalia, que funde a la vez que tú: con dos fusiones en un mismo reparto, Luka la distrae y pierde un turno. De momento está la primera sala, la entrada; al terminarla, Luka trae una ayuda cada día.
 - Menú de inicio, ruleta diaria (un giro gratis al día y otro cada 3 niveles) y tres misiones que cambian cada día.
 - Mesa nueva cada 15 niveles: el tablero se vacía y se sigue con fichas más altas.
 - Música de salón suave de fondo (se quita en Ajustes).
@@ -16,7 +17,10 @@ Juego de ordenar fichas, sin anuncios ni compras. Junta 10 iguales en una bandej
 
 ## Archivos
 
-- `index.html`: el juego completo, en un solo archivo.
+- `index.html`: el juego completo, en un solo archivo (los dibujos del casino van aparte).
+- `historia/`: los dibujos del casino. La sala se compone por capas; su posición está en `CAPAS`, dentro de `index.html`. Si se cambia un dibujo, hay que subir el número de `ARTE` en `sw.js`.
+- `tools/arte/`: los modelos 3D de los personajes y la sala, hechos con código (Blender como módulo de Python). `todo.sh` los genera todos.
+- `tools/encargos.js`: busca encargos con la dificultad que se pida; `node tools/encargos.js probar` comprueba que los que lleva el juego se ganan sin ayudas.
 - `sw.js` y `manifest.webmanifest`: para instalarlo y jugar sin conexión. Hay que servirlo por HTTPS.
 - `tools/core.js`: las reglas. Tras cambiarlas, `node tools/construir.js` las mete en `index.html`.
 - `tools/generar.sh`: vuelve a crear los niveles y los verifica (unos 15 segundos).
