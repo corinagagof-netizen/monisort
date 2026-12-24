@@ -9,7 +9,7 @@ function mv(s,i,j){shift(s,i,j);reveal(s)}
 function settle(s){for(let a=true;a;){a=false;for(let i=0;i<count(s);i++)if(isOpen(s,i)&&full(s.t[i])){fuse(s,i);a=true}reveal(s)}}
 // El jugador no ve las monedas tapadas: para él cada una es distinta de sus vecinas
 function score(s){let r=0;for(let i=0;i<count(s);i++){if(!isOpen(s,i))continue;const a=s.t[i];if(!a.length){r+=6;continue}for(let q=1;q<a.length;q++)if(hid(a[q-1])||val(a[q])!==val(a[q-1]))r-=4;const g=group(a);r+=g*g*.05}return r}
-const clone=s=>({c:s.c,fus:s.fus,op:s.op,l:s.l,od:s.od,t:s.t.map(a=>a.slice())});
+const clone=s=>({c:s.c,cat:s.cat,fus:s.fus,op:s.op,l:s.l,od:s.od,t:s.t.map(a=>a.slice())});
 function best(s,dep,noise){const s0=score(s);let b=[s0,null];if(!dep)return b;const o=count(s);for(let i=0;i<o;i++){let e=false;for(let j=0;j<o;j++){const n=canMove(s,i,j);if(!n)continue;if(!s.t[j].length){if(e||n===s.t[i].length)continue;e=true}
   const c=clone(s);shift(c,i,j);let bonus=0;if(full(c.t[j])){const v=val(c.t[j][0]);c.t[j]=[v+1,v+1];bonus=s.od?.includes(v)?35:25}
   const r=best(c,dep-1,0)[0]+bonus;if(noise&&rnd()<noise)continue;if(r>b[0]+1e-9)b=[r,[i,j]]}}return b}
